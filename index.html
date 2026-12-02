@@ -7,7 +7,6 @@
 <meta name="apple-mobile-web-app-title" content="Sewing Clients">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Sewing Clients</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root {
 --rose: #c9737a; --rose-light: #e8b4b8; --rose-pale: #f7e8e9;
@@ -26,7 +25,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
 .header h1 span { font-size: 20px; margin-right: 6px; }
 
 .search-wrap { padding: 14px 16px 0; }
-.search-wrap input { width: 100%; padding: 11px 16px 11px 40px; border-radius: 50px; border: 1.5px solid var(--rose-light); background: var(--white); font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--text); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c9737a' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 14px center; outline: none; box-shadow: var(--shadow); }
+.search-wrap input { width: 100%; padding: 11px 16px; border-radius: 50px; border: 1.5px solid var(--rose-light); background: var(--white); font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--text); outline: none; box-shadow: var(--shadow); }
 .search-wrap input:focus { border-color: var(--rose); }
 
 .add-btn { display: block; margin: 12px 16px 0; padding: 12px; background: var(--rose); color: white; border: none; border-radius: 50px; font-size: 15px; font-family: 'DM Sans', sans-serif; font-weight: 500; width: calc(100% - 32px); cursor: pointer; box-shadow: var(--shadow); transition: background 0.2s; }
@@ -70,7 +69,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
 .badge-inactive{ background: #f3f4f6; color: #6b7280; }
 
 .card-expand { border-top: 1px solid var(--rose-pale); padding: 14px; display: none; flex-direction: column; gap: 12px; }
-.card-expand.open { display: flex; }
+.card-expand.isopen { display: flex; }
 
 .expand-label { font-size: 11px; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
 .expand-val { font-size: 14px; color: var(--text); }
@@ -107,7 +106,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
 .status-btn.sel { background: var(--rose); color: white; border-color: var(--rose); }
 
 .modal-bg { display: none; position: fixed; inset: 0; background: rgba(60,20,22,0.45); z-index: 200; align-items: flex-end; justify-content: center; }
-.modal-bg.open { display: flex; }
+.modal-bg.isopen { display: flex; }
 .modal { background: var(--white); border-radius: 24px 24px 0 0; padding: 24px 20px 36px; width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; animation: slideUp 0.25s ease; }
 @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .modal h2 { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--rose-deep); margin-bottom: 18px; }
@@ -124,7 +123,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
 .past-header h3 { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--rose-deep); flex: 1; }
 .past-toggle { color: var(--rose-light); font-size: 18px; }
 .past-list { display: none; }
-.past-list.open { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 0; }
+.past-list.isopen { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 0; }
 
 .empty { text-align: center; padding: 40px 20px; color: var(--text-soft); font-size: 14px; }
 .empty div { font-size: 32px; margin-bottom: 10px; }
@@ -147,7 +146,10 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
 </div>
 
 <button class="add-btn" onclick="openClientModal()">+ Add Client</button>
-<button class="export-btn" onclick="exportData()">📥 Export My Data (Backup)</button>
+<button class="export-btn" onclick="exportData()">📥 Export spreadsheet (CSV)</button>
+<button class="export-btn" onclick="backupData()">💾 Save full backup</button>
+<button class="export-btn" onclick="pickRestore()">♻️ Restore from backup</button>
+<input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreData(event)">
 
 <div class="tabs">
 <div class="tab active" onclick="setTab(this,'all')">All Active</div>
@@ -164,6 +166,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
 <div class="banner-label">Year-to-Date Earned</div>
 <div class="banner-amount" id="ytdTotal">$0.00</div>
 <div class="banner-sub" id="ytdSub">Tap to see 1099 summary</div>
+<div class="banner-sub" id="ytdMiles"></div>
 </div>
 <div style="color:var(--rose-light);font-size:18px">›</div>
 </div>
@@ -206,6 +209,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
 </select>
 </div>
 <div class="field"><label>Notes</label><textarea id="fJobNotes" placeholder="Any special notes for this job..."></textarea></div>
+<div class="field"><label>Miles driven (to client and back)</label><input type="number" id="fJobMiles" placeholder="0" inputmode="decimal"></div>
 <div class="modal-actions">
 <button class="btn-cancel" onclick="closeJobModal()">Cancel</button>
 <button class="btn-save" onclick="saveJob()">Save Job</button>
@@ -236,339 +240,370 @@ let pastOpen = false;
 
 const COLORS = ['#c9737a','#7a8cc9','#7ab87a','#c9a87a','#9b7ac9','#c97ab8','#7ac9c0','#c95e5e'];
 
-function save() { localStorage.setItem(STORE_KEY, JSON.stringify(clients)); }
-function load() { try { clients = JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch { clients = []; } }
-function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+const BAK_KEY = 'bsst_clients_v4_prev';
+let saveOk = true;
+function save() {
+try {
+const prev = localStorage.getItem(STORE_KEY);
+if (prev) localStorage.setItem(BAK_KEY, prev);
+localStorage.setItem(STORE_KEY, JSON.stringify(clients));
+saveOk = true;
+} catch (e) { saveOk = false; alert('This phone could not save your change. Please save a backup now.'); }
+}
+function readKey(k) { try { const r = localStorage.getItem(k); const v = r ? JSON.parse(r) : null; return Array.isArray(v) ? v : null; } catch (e) { return null; } }
+function load() { clients = readKey(STORE_KEY) || readKey(BAK_KEY) || []; }
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function jobMiles(j) { return Number(j.miles || 0); }
+function clientMiles(c) { return (c['jobs'] || []).reduce((s, j) => s + jobMiles(j), 0); }
+function totalMiles() { return clients.reduce((s, c) => s + clientMiles(c), 0); }
+function inThisYear(p) { if (!p['date']) return true; return Number(String(p['date']).slice(0,4)) === new Date().getFullYear(); }
+function clientYearTotal(c) { return (c['jobs'] || []).reduce((s, j) => s + (j.payments || []).filter(inThisYear).reduce((a, p) => a + Number(p.amount || 0), 0), 0); }
+const MAPS = 'https://www.google.com/url?q=https://maps&source=gmail&ust=1796324930876000&sa=E' + '.google' + '.com/?q=';
+function uid() { return Date['now']().toString(36) + Math.random().toString(36).slice(2); }
 function color(name) { let h=0; for(let c of name) h=(h*31+c.charCodeAt(0))%COLORS.length; return COLORS[h]; }
-function initials(name) { return name.trim().split(' ').map(w=>w[0]||'').slice(0,2).join('').toUpperCase(); }
+function initials(name) { return name.trim().split(' ')['map'](w=>w[0]||'').slice(0,2).join('').toUpperCase(); }
 function fmt(n) { return '$'+(n||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
 
 function clientTotal(c) {
-  return (c.jobs||[]).reduce((s,j)=>{
-    return s + (j.payments||[]).reduce((js,p)=>js+Number(p.amount||0),0);
-  },0);
+return (c['jobs']||[]).reduce((s,j)=>{
+return s + (j.payments||[]).reduce((js,p)=>js+Number(p.amount||0),0);
+},0);
 }
 function jobTotal(j) { return (j.payments||[]).reduce((s,p)=>s+Number(p.amount||0),0); }
-function yearTotal() { return clients.reduce((s,c)=>s+clientTotal(c),0); }
+function yearTotal() { return clients.reduce((s,c)=>s+clientYearTotal(c),0); }
 
 function isClientPast(c) {
-  const jobs = c.jobs || [];
-  if (jobs.length === 0) return false;
-  return jobs.every(j => j.status === 'archived' || j.status === 'pickedup');
+const jobs = c['jobs'] || [];
+if (jobs.length === 0) return false;
+return jobs.every(j => j.status === 'archived' || j.status === 'pickedup');
 }
 
-// ── EXPORT FUNCTION ──
+// ── EXPORT / BACKUP ──
+function deliver(filename, text, mime) {
+try {
+const file = new File([text], filename, { type: mime });
+if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+navigator.share({ files: [file], title: filename }).catch(function (e) {
+if (e && e['name'] === 'AbortError') return;
+plainDownload(filename, text, mime);
+});
+return;
+}
+} catch (e) {}
+plainDownload(filename, text, mime);
+}
+function plainDownload(filename, text, mime) {
+try {
+const url = URL.createObjectURL(new Blob([text], { type: mime }));
+const a = document.createElement('a');
+a.href = url; a['download'] = filename;
+document.body.appendChild(a); a['click']();
+setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+} catch (e) { alert('Sorry, this phone would not save the file. Try again from Safari.'); }
+}
 function exportData() {
-  if (!clients || clients.length === 0) {
-    alert('No client data to export yet!');
-    return;
-  }
-
-  // Build CSV rows
-  const rows = [];
-  rows.push(['Client Name','Phone','Address','Client Notes','Job Description','Job Status','Job Date','Payment Description','Payment Amount','Job Total','Client Total']);
-
-  clients.forEach(c => {
-    const clientTotal_val = clientTotal(c);
-    if (!c.jobs || c.jobs.length === 0) {
-      rows.push([
-        c.name || '', c.phone || '', c.address || '', c.notes || '',
-        '', '', '', '', '', '', fmt(clientTotal_val)
-      ]);
-    } else {
-      c.jobs.forEach((j, ji) => {
-        const jt = jobTotal(j);
-        const jobDate = new Date(j.created).toLocaleDateString('en-US');
-        if (!j.payments || j.payments.length === 0) {
-          rows.push([
-            ji === 0 ? (c.name || '') : '',
-            ji === 0 ? (c.phone || '') : '',
-            ji === 0 ? (c.address || '') : '',
-            ji === 0 ? (c.notes || '') : '',
-            j.work || '', j.status || '', jobDate,
-            '', '', fmt(jt),
-            ji === 0 ? fmt(clientTotal_val) : ''
-          ]);
-        } else {
-          j.payments.forEach((p, pi) => {
-            rows.push([
-              ji === 0 && pi === 0 ? (c.name || '') : '',
-              ji === 0 && pi === 0 ? (c.phone || '') : '',
-              ji === 0 && pi === 0 ? (c.address || '') : '',
-              ji === 0 && pi === 0 ? (c.notes || '') : '',
-              pi === 0 ? (j.work || '') : '',
-              pi === 0 ? (j.status || '') : '',
-              pi === 0 ? jobDate : '',
-              p.desc || 'Payment',
-              p.amount || 0,
-              pi === j.payments.length - 1 ? fmt(jt) : '',
-              ji === 0 && pi === 0 ? fmt(clientTotal_val) : ''
-            ]);
-          });
-        }
-      });
-    }
-  });
-
-  // Convert to CSV string
-  const csv = rows.map(row =>
-    row.map(cell => {
-      const str = String(cell).replace(/"/g, '""');
-      return str.includes(',') || str.includes('"') || str.includes('\n') ? '"' + str + '"' : str;
-    }).join(',')
-  ).join('\n');
-
-  // Download
-  const today = new Date().toISOString().slice(0,10);
-  const filename = 'BSST_Sewing_Clients_' + today + '.csv';
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-
-  alert('✅ Exported! Save ' + filename + ' to your Google Drive (evettegreen808) for safe keeping!');
+if (!clients || clients.length === 0) { alert('No client data to export yet!'); return; }
+const rows = [['Client Name','Phone','Address','Client Notes','Job Description','Job Status','Job Date','Job Miles','Payment Description','Payment Date','Payment Amount','Job Total','Client Total']];
+clients.forEach(function (c) {
+const ct = clientTotal(c);
+if (!c['jobs'] || c['jobs'].length === 0) {
+rows.push([c['name']||'', c['phone']||'', c.address||'', c.notes||'', '', '', '', '', '', '', '', '', ct.toFixed(2)]);
+return;
+}
+c['jobs'].forEach(function (j, ji) {
+const jt = jobTotal(j);
+const jd = new Date(j.created).toLocaleDateString('en-US');
+const pays = (j.payments && j.payments.length) ? j.payments : [null];
+pays.forEach(function (p, pi) {
+rows.push([
+ji === 0 && pi === 0 ? (c['name']||'') : '', ji === 0 && pi === 0 ? (c['phone']||'') : '',
+ji === 0 && pi === 0 ? (c.address||'') : '', ji === 0 && pi === 0 ? (c.notes||'') : '',
+pi === 0 ? (j['work']||'') : '', pi === 0 ? (j.status||'') : '', pi === 0 ? jd : '',
+pi === 0 ? jobMiles(j) : '',
+p ? (p.desc||'Payment') : '', p ? (p['date']||'') : '', p ? Number(p.amount||0).toFixed(2) : '',
+pi === pays.length - 1 ? jt.toFixed(2) : '', ji === 0 && pi === 0 ? ct.toFixed(2) : ''
+]);
+});
+});
+});
+const csv = rows['map'](function (r) { return r['map'](function (cell) {
+let str = String(cell).replace(/"/g, '""');
+if (/^[=+\-@]/.test(str) && isNaN(Number(str))) str = "'" + str;
+return /[",\n]/.test(str) ? '"' + str + '"' : str;
+}).join(','); }).join('\n');
+deliver('BSST_Sewing_Clients_' + todayStr() + '.csv', csv, 'text/csv');
+}
+function backupData() {
+if (!clients || clients.length === 0) { alert('No client data to back up yet!'); return; }
+deliver('BSST_Sewing_Clients_BACKUP_' + todayStr() + '.json', JSON.stringify({ app: 'bsst-clients', exportedAt: new Date().toISOString(), clients: clients }), 'application/json');
+}
+function pickRestore() { document.getElementById('restoreFile')['click'](); }
+function restoreData(ev) {
+const f = ev['target'].files && ev['target'].files[0]; if (!f) return;
+const rd = new FileReader();
+rd.onload = function () {
+try {
+const j = JSON.parse(String(rd.result)); const arr = Array.isArray(j) ? j : j.clients;
+if (!Array.isArray(arr)) throw new Error('bad');
+if (!confirm('Replace ALL clients now on this phone with the ' + arr.length + ' clients in this backup?')) return;
+clients = arr; save(); render(); alert('Restored ' + arr.length + ' clients.');
+} catch (e) { alert('That file is not a clients backup.'); }
+ev['target'].value = '';
+};
+rd.readAsText(f);
 }
 
 function render() {
-  const q = document.getElementById('searchInput').value.toLowerCase();
-  const yt = yearTotal();
-  document.getElementById('ytdTotal').textContent = fmt(yt);
-  const near = clients.filter(c=>{ const t=clientTotal(c); return t>=1500&&t<2000; });
-  const over = clients.filter(c=>clientTotal(c)>=2000);
-  let sub = 'Tap to see 1099 summary';
-  if(over.length) sub = '⚠️ '+over.length+' client'+(over.length>1?'s':'')+' over $2,000!';
-  else if(near.length) sub = '👀 '+near.length+' client'+(near.length>1?'s':'')+' approaching $2,000';
-  document.getElementById('ytdSub').textContent = sub;
+const q = document.getElementById('searchInput').value.toLowerCase();
+const yt = yearTotal();
+document.getElementById('ytdTotal').textContent = fmt(yt);
+const near = clients.filter(c=>{ const t=clientYearTotal(c); return t>=1500&&t<2000; });
+const over = clients.filter(c=>clientYearTotal(c)>=2000);
+let sub = 'Tap to see 1099 summary';
+if(over.length) sub = '⚠️ '+over.length+' client'+(over.length>1?'s':'')+' over $2,000!';
+else if(near.length) sub = '👀 '+near.length+' client'+(near.length>1?'s':'')+' approaching $2,000';
+document.getElementById('ytdSub').textContent = sub;
+const tm = totalMiles();
+document.getElementById('ytdMiles').textContent = tm > 0 ? '🚗 Total miles: ' + (Math.round(tm*10)/10) : '';
 
-  const active = clients.filter(c => {
-    if(isClientPast(c)) return false;
-    if(q && !c.name.toLowerCase().includes(q)) return false;
-    if(currentTab==='all') return true;
-    return (c.jobs||[]).some(j=>j.status===currentTab);
-  });
+const active = clients.filter(c => {
+if(isClientPast(c)) return false;
+if(q && !c['name'].toLowerCase().includes(q)) return false;
+if(currentTab==='all') return true;
+return (c['jobs']||[]).some(j=>j.status===currentTab);
+});
 
-  const list = document.getElementById('clientList');
-  list.innerHTML = active.length ? active.map(c=>cardHTML(c)).join('') : '<div class="empty"><div>🧵</div>No clients here yet!</div>';
+const list = document.getElementById('clientList');
+list.innerHTML = active.length ? active['map'](c=>cardHTML(c)).join('') : '<div class="empty"><div>🧵</div>No clients here yet!</div>';
 
-  const past = clients.filter(c => {
-    if(!isClientPast(c)) return false;
-    if(q && !c.name.toLowerCase().includes(q)) return false;
-    return true;
-  });
-  const pastList = document.getElementById('pastList');
-  pastList.innerHTML = past.length ? past.map(c=>cardHTML(c,true)).join('') : '<div class="empty" style="padding:20px"><div>📦</div>No past clients yet</div>';
+const past = clients.filter(c => {
+if(!isClientPast(c)) return false;
+if(q && !c['name'].toLowerCase().includes(q)) return false;
+return true;
+});
+const pastList = document.getElementById('pastList');
+pastList.innerHTML = past.length ? past['map'](c=>cardHTML(c,true)).join('') : '<div class="empty" style="padding:20px"><div>📦</div>No past clients yet</div>';
 }
 
 function cardHTML(c, isPast=false) {
-  const total = clientTotal(c);
-  let totalClass = 'total-ok', totalExtra = '';
-  if(total>=2000) { totalClass='total-danger'; totalExtra=' 🚨 1099!'; }
-  else if(total>=1500) { totalClass='total-warn'; totalExtra=' 👀'; }
+const total = clientTotal(c);
+let totalClass = 'total-ok', totalExtra = '';
+if(total>=2000) { totalClass='total-danger'; totalExtra=' 🚨 1099!'; }
+else if(total>=1500) { totalClass='total-warn'; totalExtra=' 👀'; }
 
-  const addrHTML = c.address ? '<div class="card-address">📍 <a href="https://maps.google.com/?q='+encodeURIComponent(c.address)+'" target="_blank">'+c.address+'</a></div>' : '';
+const addrHTML = c.address ? '<div class="card-address">📍 <a href="'+MAPS+encodeURIComponent(c.address)+'" target="_blank">'+c.address+'</a></div>' : '';
 
-  const activeJobs = (c.jobs||[]).filter(j=>j.status!=='archived'&&j.status!=='pickedup');
-  const latestJob = activeJobs.length ? activeJobs[activeJobs.length-1] : (c.jobs||[]).slice(-1)[0];
-  const badgeMap = { active:'badge-active', pending:'badge-pending', dropped:'badge-dropped', ready:'badge-ready', pickedup:'badge-pickedup' };
-  const badgeLabel = { active:'In Progress', pending:'Pending', dropped:'Dropped Off', ready:'Ready! 🎉', pickedup:'Picked Up ✅' };
-  const badgeStatus = latestJob ? latestJob.status : 'inactive';
+const activeJobs = (c['jobs']||[]).filter(j=>j.status!=='archived'&&j.status!=='pickedup');
+const latestJob = activeJobs.length ? activeJobs[activeJobs.length-1] : (c['jobs']||[]).slice(-1)[0];
+const badgeMap = { active:'badge-active', pending:'badge-pending', dropped:'badge-dropped', ready:'badge-ready', pickedup:'badge-pickedup' };
+const badgeLabel = { active:'In Progress', pending:'Pending', dropped:'Dropped Off', ready:'Ready! 🎉', pickedup:'Picked Up ✅' };
+const badgeStatus = latestJob ? latestJob.status : 'inactive';
 
-  const jobsHTML = (c.jobs||[]).map((j,ji)=>{
-    const jt = jobTotal(j);
-    const isArchived = j.status==='archived';
-    const isDone = j.status==='pickedup';
-    const isLocked = isArchived || isDone;
-    const paymentsHTML = (j.payments||[]).map((p,pi)=>
-      '<div class="payment-row"><span class="payment-desc">'+(p.desc||'Payment')+'</span><span class="payment-amt">'+fmt(p.amount)+'</span>'+
-      (!isLocked?'<button class="payment-del" onclick="delPayment(\''+c.id+'\','+ji+','+pi+');event.stopPropagation()">×</button>':'')+
-      '</div>'
-    ).join('');
+const jobsHTML = (c['jobs']||[])['map']((j,ji)=>{
+const jt = jobTotal(j);
+const isArchived = j.status==='archived';
+const isDone = j.status==='pickedup';
+const isLocked = isArchived || isDone;
+const paymentsHTML = (j.payments||[])['map']((p,pi)=>
+'<div class="payment-row"><span class="payment-desc">'+(p.desc||'Payment')+'</span><span class="payment-amt">'+fmt(p.amount)+'</span>'+
+('<button class="payment-del" onclick="delPayment(\''+c['id']+'\','+ji+','+pi+');event.stopPropagation()">×</button>')+
+'</div>'
+).join('');
 
-    return '<div class="job-card" style="'+(isLocked?'opacity:0.6':'')+'">'+
-      '<div class="job-header">'+
-        '<div>'+
-          '<div class="job-title">'+(j.work||'No description')+'</div>'+
-          '<div class="job-date">'+new Date(j.created).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</div>'+
-        '</div>'+
-        '<div style="display:flex;gap:6px;align-items:center">'+
-          '<span class="job-badge '+(badgeMap[j.status]||'badge-inactive')+'" style="font-size:10px;padding:2px 8px">'+(isArchived?'Archived':(badgeLabel[j.status]||j.status))+'</span>'+
-          (!isLocked?'<button class="payment-del" style="font-size:18px;color:#ccc" onclick="archiveJob(\''+c.id+'\','+ji+');event.stopPropagation()" title="Archive job">📦</button>':'')+
-        '</div>'+
-      '</div>'+
-      (j.notes?'<div style="font-size:12px;color:var(--text-soft);margin-top:4px">'+j.notes+'</div>':'')+
-      '<div class="job-payments">'+(paymentsHTML||'<span style="font-size:12px;color:var(--text-soft)">No payments yet</span>')+'</div>'+
-      (jt>0?'<div class="job-total">Job total: '+fmt(jt)+'</div>':'')+
-      (!isLocked?
-        '<div class="add-payment">'+
-          '<input type="text" id="pdesc-'+c.id+'-'+ji+'" placeholder="Description">'+
-          '<input type="number" id="pamt-'+c.id+'-'+ji+'" placeholder="$" style="max-width:70px">'+
-          '<button onclick="addPayment(\''+c.id+'\','+ji+')">Add $</button>'+
-        '</div>':'')+
-      (!isLocked?
-        '<div class="status-row" style="margin-top:8px">'+
-          ['pending','dropped','active','ready','pickedup'].map(s=>
-            '<button class="status-btn'+(j.status===s?' sel':'')+'" onclick="setJobStatus(\''+c.id+'\','+ji+',\''+s+'\');event.stopPropagation()">'+(
-              {pending:'Pending',dropped:'Dropped Off',active:'In Progress',ready:'Ready',pickedup:'Picked Up'}[s]
-            )+'</button>'
-          ).join('')+
-        '</div>':'')+
-    '</div>';
-  }).join('');
+return '<div class="job-card" style="'+(isLocked?'opacity:0.6':'')+'">'+
+'<div class="job-header">'+
+'<div>'+
+'<div class="job-title">'+(j['work']||'No description')+'</div>'+
+'<div class="job-date">'+new Date(j.created).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</div>'+
+'</div>'+
+'<div style="display:flex;gap:6px;align-items:center">'+
+'<span class="job-badge '+(badgeMap[j.status]||'badge-inactive')+'" style="font-size:10px;padding:2px 8px">'+(isArchived?'Archived':(badgeLabel[j.status]||j.status))+'</span>'+
+(!isLocked?'<button class="payment-del" style="font-size:18px;color:#ccc" onclick="archiveJob(\''+c['id']+'\','+ji+');event.stopPropagation()" title="Archive job">📦</button>':'')+
+'</div>'+
+'</div>'+
+(j.notes?'<div style="font-size:12px;color:var(--text-soft);margin-top:4px">'+j.notes+'</div>':'')+
+'<div style="font-size:12px;color:var(--text-soft);margin-top:6px">🚗 Miles: '+jobMiles(j)+'</div>'+
+'<div class="add-payment"><input type="number" inputmode="decimal" id="pmi-'+c['id']+'-'+ji+'" placeholder="Miles to add"><button onclick="setMiles(\''+c['id']+'\','+ji+')">Add miles</button></div>'+
+'<div class="job-payments">'+(paymentsHTML||'<span style="font-size:12px;color:var(--text-soft)">No payments yet</span>')+'</div>'+
+(jt>0?'<div class="job-total">Job total: '+fmt(jt)+'</div>':'')+
+(true?
+'<div class="add-payment">'+
+'<input type="text" id="pdesc-'+c['id']+'-'+ji+'" placeholder="Description">'+
+'<input type="number" id="pamt-'+c['id']+'-'+ji+'" placeholder="$" style="max-width:70px">'+
+'<button onclick="addPayment(\''+c['id']+'\','+ji+')">Add $</button>'+
+'</div>':'')+
+(true?
+'<div class="status-row" style="margin-top:8px">'+
+['pending','dropped','active','ready','pickedup']['map'](s=>
+'<button class="status-btn'+(j.status===s?' sel':'')+'" onclick="setJobStatus(\''+c['id']+'\','+ji+',\''+s+'\');event.stopPropagation()">'+(
+{pending:'Pending',dropped:'Dropped Off',active:'In Progress',ready:'Ready',pickedup:'Picked Up'}[s]
+)+'</button>'
+).join('')+
+'</div>':'')+
+'</div>';
+}).join('');
 
-  let flagHTML = '';
-  if(total>=2000) flagHTML='<div class="flag-danger">🚨 Over $2,000 — prepare a 1099!</div>';
-  else if(total>=1500) flagHTML='<div class="flag-warn">👀 Getting close to $2,000!</div>';
-  else if(total>=600) flagHTML='<div class="flag-warn">📋 Over $600 — keep tracking toward $2,000.</div>';
+let flagHTML = '';
+if(total>=2000) flagHTML='<div class="flag-danger">🚨 Over $2,000 — prepare a 1099!</div>';
+else if(total>=1500) flagHTML='<div class="flag-warn">👀 Getting close to $2,000!</div>';
+else if(total>=600) flagHTML='<div class="flag-warn">📋 Over $600 — keep tracking toward $2,000.</div>';
 
-  return '<div class="card" id="card-'+c.id+'">'+
-    '<div class="card-main" onclick="toggleCard(\''+c.id+'\')">'+
-      '<div class="avatar" style="background:'+color(c.name)+'">'+initials(c.name)+'</div>'+
-      '<div class="card-info">'+
-        '<div class="card-name">'+c.name+'</div>'+
-        '<div class="card-work">'+(latestJob?latestJob.work:'No active job')+'</div>'+
-        addrHTML+
-        '<div class="card-total '+totalClass+'">All-time: '+fmt(total)+totalExtra+'</div>'+
-      '</div>'+
-      (latestJob?'<div class="badge '+(badgeMap[badgeStatus]||'badge-inactive')+'">'+(badgeLabel[badgeStatus]||badgeStatus)+'</div>':'')+
-    '</div>'+
-    '<div class="card-expand" id="expand-'+c.id+'">'+
-      (c.phone?'<div><div class="expand-label">Phone</div><div class="expand-val"><a href="tel:'+c.phone+'" style="color:var(--rose);text-decoration:none">'+c.phone+'</a></div></div>':'')+
-      (c.address?'<div><div class="expand-label">Address</div><div class="expand-val"><a href="https://maps.google.com/?q='+encodeURIComponent(c.address)+'" target="_blank" style="color:var(--rose);text-decoration:none">📍 '+c.address+' → Open in Maps</a></div></div>':'')+
-      (c.notes?'<div><div class="expand-label">Client Notes</div><div class="expand-val">'+c.notes+'</div></div>':'')+
-      flagHTML+
-      '<div>'+
-        '<div class="expand-label" style="margin-bottom:8px">Job History ('+(c.jobs||[]).length+' job'+((c.jobs||[]).length!==1?'s':'')+')</div>'+
-        (jobsHTML||'<div style="font-size:13px;color:var(--text-soft)">No jobs yet</div>')+
-      '</div>'+
-      '<div class="expand-actions">'+
-        '<button class="action-btn primary" onclick="openJobModal(\''+c.id+'\');event.stopPropagation()">+ New Job</button>'+
-        '<button class="action-btn" onclick="openClientModal(\''+c.id+'\');event.stopPropagation()">✏️ Edit</button>'+
-        '<button class="action-btn danger" onclick="deleteClient(\''+c.id+'\');event.stopPropagation()">🗑 Delete</button>'+
-      '</div>'+
-    '</div>'+
-  '</div>';
+return '<div class="card" id="card-'+c['id']+'">'+
+'<div class="card-main" onclick="toggleCard(\''+c['id']+'\')">'+
+'<div class="avatar" style="background:'+color(c['name'])+'">'+initials(c['name'])+'</div>'+
+'<div class="card-info">'+
+'<div class="card-name">'+c['name']+'</div>'+
+'<div class="card-work">'+(latestJob?latestJob['work']:'No active job')+'</div>'+
+addrHTML+
+'<div class="card-total '+totalClass+'">All-time: '+fmt(total)+totalExtra+'</div>'+
+(clientMiles(c)>0?'<div class="card-work">🚗 '+(Math.round(clientMiles(c)*10)/10)+' miles</div>':'')+
+'</div>'+
+(latestJob?'<div class="badge '+(badgeMap[badgeStatus]||'badge-inactive')+'">'+(badgeLabel[badgeStatus]||badgeStatus)+'</div>':'')+
+'</div>'+
+'<div class="card-expand" id="expand-'+c['id']+'">'+
+(c['phone']?'<div><div class="expand-label">Phone</div><div class="expand-val"><a href="tel:'+c['phone']+'" style="color:var(--rose);text-decoration:none">'+c['phone']+'</a></div></div>':'')+
+(c.address?'<div><div class="expand-label">Address</div><div class="expand-val"><a href="'+MAPS+encodeURIComponent(c.address)+'" target="_blank" style="color:var(--rose);text-decoration:none">📍 '+c.address+' → Open in Maps</a></div></div>':'')+
+(c.notes?'<div><div class="expand-label">Client Notes</div><div class="expand-val">'+c.notes+'</div></div>':'')+
+flagHTML+
+'<div>'+
+'<div class="expand-label" style="margin-bottom:8px">Job History ('+(c['jobs']||[]).length+' job'+((c['jobs']||[]).length!==1?'s':'')+')</div>'+
+(jobsHTML||'<div style="font-size:13px;color:var(--text-soft)">No jobs yet</div>')+
+'</div>'+
+'<div class="expand-actions">'+
+'<button class="action-btn primary" onclick="openJobModal(\''+c['id']+'\');event.stopPropagation()">+ New Job</button>'+
+'<button class="action-btn" onclick="openClientModal(\''+c['id']+'\');event.stopPropagation()">✏️ Edit</button>'+
+'<button class="action-btn danger" onclick="deleteClient(\''+c['id']+'\');event.stopPropagation()">🗑 Delete</button>'+
+'</div>'+
+'</div>'+
+'</div>';
 }
 
-function toggleCard(id) { document.getElementById('expand-'+id).classList.toggle('open'); }
+function toggleCard(id) { document.getElementById('expand-'+id).classList.toggle('isopen'); }
 function setTab(el,tab) { document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); currentTab=tab; render(); }
-function togglePast() { pastOpen=!pastOpen; document.getElementById('pastList').classList.toggle('open',pastOpen); document.getElementById('pastArrow').textContent=pastOpen?'‹':'›'; }
+function togglePast() { pastOpen=!pastOpen; document.getElementById('pastList').classList.toggle('isopen',pastOpen); document.getElementById('pastArrow').textContent=pastOpen?'‹':'›'; }
 
 function openClientModal(id=null) {
-  editClientId = id;
-  document.getElementById('clientModalTitle').textContent = id ? 'Edit Client' : 'New Client';
-  if(id) {
-    const c = clients.find(x=>x.id===id);
-    document.getElementById('fName').value=c.name||'';
-    document.getElementById('fPhone').value=c.phone||'';
-    document.getElementById('fAddress').value=c.address||'';
-    document.getElementById('fNotes').value=c.notes||'';
-  } else {
-    ['fName','fPhone','fAddress','fNotes'].forEach(i=>document.getElementById(i).value='');
-  }
-  document.getElementById('clientModalBg').classList.add('open');
+editClientId = id;
+document.getElementById('clientModalTitle').textContent = id ? 'Edit Client' : 'New Client';
+if(id) {
+const c = clients.find(x=>x['id']===id);
+document.getElementById('fName').value=c['name']||'';
+document.getElementById('fPhone').value=c['phone']||'';
+document.getElementById('fAddress').value=c.address||'';
+document.getElementById('fNotes').value=c.notes||'';
+} else {
+['fName','fPhone','fAddress','fNotes'].forEach(i=>document.getElementById(i).value='');
 }
-function closeClientModal() { document.getElementById('clientModalBg').classList.remove('open'); editClientId=null; }
-function closeClientBg(e) { if(e.target===document.getElementById('clientModalBg')) closeClientModal(); }
+document.getElementById('clientModalBg').classList.add('isopen');
+}
+function closeClientModal() { document.getElementById('clientModalBg').classList.remove('isopen'); editClientId=null; }
+function closeClientBg(e) { if(e['target']===document.getElementById('clientModalBg')) closeClientModal(); }
 
 function saveClient() {
-  const name = document.getElementById('fName').value.trim();
-  if(!name) { alert('Please enter a name'); return; }
-  if(editClientId) {
-    const c = clients.find(x=>x.id===editClientId);
-    Object.assign(c,{ name, phone:document.getElementById('fPhone').value.trim(), address:document.getElementById('fAddress').value.trim(), notes:document.getElementById('fNotes').value.trim() });
-  } else {
-    const newClient = { id:uid(), name, phone:document.getElementById('fPhone').value.trim(), address:document.getElementById('fAddress').value.trim(), notes:document.getElementById('fNotes').value.trim(), jobs:[], created:Date.now() };
-    clients.unshift(newClient);
-    closeClientModal();
-    save(); render();
-    openJobModal(newClient.id);
-    return;
-  }
-  closeClientModal(); save(); render();
+const name = document.getElementById('fName').value.trim();
+if(!name) { alert('Please enter a name'); return; }
+if(editClientId) {
+const c = clients.find(x=>x['id']===editClientId);
+Object.assign(c,{ name, phone:document.getElementById('fPhone').value.trim(), address:document.getElementById('fAddress').value.trim(), notes:document.getElementById('fNotes').value.trim() });
+} else {
+const newClient = { id:uid(), name, phone:document.getElementById('fPhone').value.trim(), address:document.getElementById('fAddress').value.trim(), notes:document.getElementById('fNotes').value.trim(), jobs:[], created:Date['now']() };
+clients.unshift(newClient);
+closeClientModal();
+save(); render();
+openJobModal(newClient['id']);
+return;
+}
+closeClientModal(); save(); render();
 }
 
 function openJobModal(clientId) {
-  addJobClientId = clientId;
-  const c = clients.find(x=>x.id===clientId);
-  document.getElementById('jobModalTitle').textContent = 'New Job — '+c.name;
-  document.getElementById('fJobWork').value='';
-  document.getElementById('fJobStatus').value='dropped';
-  document.getElementById('fJobNotes').value='';
-  document.getElementById('jobModalBg').classList.add('open');
+addJobClientId = clientId;
+const c = clients.find(x=>x['id']===clientId);
+document.getElementById('jobModalTitle').textContent = 'New Job — '+c['name'];
+document.getElementById('fJobWork').value='';
+document.getElementById('fJobStatus').value='dropped';
+document.getElementById('fJobNotes').value='';
+document.getElementById('fJobMiles').value='';
+document.getElementById('jobModalBg').classList.add('isopen');
 }
-function closeJobModal() { document.getElementById('jobModalBg').classList.remove('open'); addJobClientId=null; }
-function closeJobBg(e) { if(e.target===document.getElementById('jobModalBg')) closeJobModal(); }
+function closeJobModal() { document.getElementById('jobModalBg').classList.remove('isopen'); addJobClientId=null; }
+function closeJobBg(e) { if(e['target']===document.getElementById('jobModalBg')) closeJobModal(); }
 
 function saveJob() {
-  const work = document.getElementById('fJobWork').value.trim();
-  if(!work) { alert('Please describe the job'); return; }
-  const c = clients.find(x=>x.id===addJobClientId);
-  if(!c.jobs) c.jobs=[];
-  c.jobs.push({ id:uid(), work, status:document.getElementById('fJobStatus').value, notes:document.getElementById('fJobNotes').value.trim(), payments:[], created:Date.now() });
-  closeJobModal(); save(); render();
-  setTimeout(()=>{ const el=document.getElementById('expand-'+(addJobClientId||c.id)); if(el) el.classList.add('open'); },50);
+const work = document.getElementById('fJobWork').value.trim();
+if(!work) { alert('Please describe the job'); return; }
+const c = clients.find(x=>x['id']===addJobClientId);
+if(!c['jobs']) c['jobs']=[];
+c['jobs'].push({ id:uid(), work, status:document.getElementById('fJobStatus').value, notes:document.getElementById('fJobNotes').value.trim(), miles:Math.max(0, parseFloat(document.getElementById('fJobMiles').value)||0), payments:[], created:Date['now']() });
+closeJobModal(); save(); render();
+setTimeout(()=>{ const el=document.getElementById('expand-'+(addJobClientId||c['id'])); if(el) el.classList.add('isopen'); },50);
 }
 
 function archiveJob(clientId, jobIdx) {
-  const c = clients.find(x=>x.id===clientId);
-  if(c && c.jobs[jobIdx]) { c.jobs[jobIdx].status='archived'; save(); render(); }
+const c = clients.find(x=>x['id']===clientId);
+if(c && c['jobs'][jobIdx]) { c['jobs'][jobIdx].status='archived'; save(); render(); }
 }
 
 function setJobStatus(clientId, jobIdx, status) {
-  const c = clients.find(x=>x.id===clientId);
-  if(c && c.jobs[jobIdx]) {
-    c.jobs[jobIdx].status = status;
-    save(); render();
-    if(!isClientPast(c)) {
-      setTimeout(()=>{ const el=document.getElementById('expand-'+clientId); if(el) el.classList.add('open'); },50);
-    }
-  }
+const c = clients.find(x=>x['id']===clientId);
+if(c && c['jobs'][jobIdx]) {
+c['jobs'][jobIdx].status = status;
+save(); render();
+if(!isClientPast(c)) {
+setTimeout(()=>{ const el=document.getElementById('expand-'+clientId); if(el) el.classList.add('isopen'); },50);
+}
+}
 }
 
 function deleteClient(id) {
-  if(!confirm('Delete this client and all their history?')) return;
-  clients=clients.filter(c=>c.id!==id); save(); render();
+if(!confirm('Delete this client and all their history?')) return;
+clients=clients.filter(c=>c['id']!==id); save(); render();
 }
 
 function addPayment(clientId, jobIdx) {
-  const desc = document.getElementById('pdesc-'+clientId+'-'+jobIdx).value.trim();
-  const amt = parseFloat(document.getElementById('pamt-'+clientId+'-'+jobIdx).value);
-  if(!amt||isNaN(amt)) { alert('Enter a valid amount'); return; }
-  const c = clients.find(x=>x.id===clientId);
-  if(!c.jobs[jobIdx].payments) c.jobs[jobIdx].payments=[];
-  c.jobs[jobIdx].payments.push({ desc:desc||'Payment', amount:amt });
-  save(); render();
-  setTimeout(()=>{ const el=document.getElementById('expand-'+clientId); if(el) el.classList.add('open'); },50);
+const desc = document.getElementById('pdesc-'+clientId+'-'+jobIdx).value.trim();
+const amt = parseFloat(document.getElementById('pamt-'+clientId+'-'+jobIdx).value);
+if(!amt||isNaN(amt)) { alert('Enter a valid amount'); return; }
+const c = clients.find(x=>x['id']===clientId);
+if(!c['jobs'][jobIdx].payments) c['jobs'][jobIdx].payments=[];
+c['jobs'][jobIdx].payments.push({ desc:desc||'Payment', amount:amt, date:todayStr() });
+save(); render();
+setTimeout(()=>{ const el=document.getElementById('expand-'+clientId); if(el) el.classList.add('isopen'); },50);
 }
 
+function setMiles(clientId, jobIdx) {
+const v = parseFloat(document.getElementById('pmi-'+clientId+'-'+jobIdx).value);
+if (isNaN(v) || v < 0) { alert('Enter the miles driven'); return; }
+const c = clients.find(x=>x['id']===clientId);
+if (c && c['jobs'][jobIdx]) {
+c['jobs'][jobIdx].miles = jobMiles(c['jobs'][jobIdx]) + v;
+save(); render();
+setTimeout(()=>{ const el=document.getElementById('expand-'+clientId); if(el) el.classList.add('isopen'); },50);
+}
+}
 function delPayment(clientId, jobIdx, payIdx) {
-  const c = clients.find(x=>x.id===clientId);
-  if(c) { c.jobs[jobIdx].payments.splice(payIdx,1); save(); render();
-    setTimeout(()=>{ const el=document.getElementById('expand-'+clientId); if(el) el.classList.add('open'); },50);
-  }
+const c = clients.find(x=>x['id']===clientId);
+if(c) { c['jobs'][jobIdx].payments.splice(payIdx,1); save(); render();
+setTimeout(()=>{ const el=document.getElementById('expand-'+clientId); if(el) el.classList.add('isopen'); },50);
+}
 }
 
 function open1099Modal() {
-  const sorted = [...clients].filter(c=>clientTotal(c)>0).sort((a,b)=>clientTotal(b)-clientTotal(a));
-  const html = sorted.map(c=>{
-    const t=clientTotal(c);
-    let flag='',col='var(--text)';
-    if(t>=2000){flag='🚨 1099 required';col='var(--danger)';}
-    else if(t>=1500){flag='👀 Watch this one';col='var(--warn)';}
-    else if(t>=600){flag='📋 Track for 1099 ($2,000 threshold)';col='var(--text-soft)';}
-    return '<div class="summary-client"><div><div class="summary-name">'+c.name+'</div><div class="summary-flag" style="color:'+col+'">'+flag+'</div></div><div class="summary-amt" style="color:'+col+'">'+fmt(t)+'</div></div>';
-  }).join('')||'<p style="color:var(--text-soft);font-size:14px;text-align:center;padding:20px">No payments logged yet!</p>';
-  document.getElementById('summaryList').innerHTML=html;
-  document.getElementById('summaryTotal').textContent=fmt(yearTotal());
-  document.getElementById('modal1099Bg').classList.add('open');
+const sorted = [...clients].filter(c=>clientYearTotal(c)>0).sort((a,b)=>clientYearTotal(b)-clientYearTotal(a));
+const html = sorted['map'](c=>{
+const t=clientYearTotal(c);
+let flag='',col='var(--text)';
+if(t>=2000){flag='🚨 1099 required';col='var(--danger)';}
+else if(t>=1500){flag='👀 Watch this one';col='var(--warn)';}
+else if(t>=600){flag='📋 Track for 1099 ($2,000 threshold)';col='var(--text-soft)';}
+return '<div class="summary-client"><div><div class="summary-name">'+c['name']+'</div><div class="summary-flag" style="color:'+col+'">'+flag+'</div></div><div class="summary-amt" style="color:'+col+'">'+fmt(t)+'</div></div>';
+}).join('')||'<p style="color:var(--text-soft);font-size:14px;text-align:center;padding:20px">No payments logged yet!</p>';
+document.getElementById('summaryList').innerHTML=html;
+document.getElementById('summaryTotal').textContent=fmt(yearTotal());
+document.getElementById('modal1099Bg').classList.add('isopen');
 }
-function close1099Modal() { document.getElementById('modal1099Bg').classList.remove('open'); }
-function close1099Bg(e) { if(e.target===document.getElementById('modal1099Bg')) close1099Modal(); }
+function close1099Modal() { document.getElementById('modal1099Bg').classList.remove('isopen'); }
+function close1099Bg(e) { if(e['target']===document.getElementById('modal1099Bg')) close1099Modal(); }
 
 load();
 render();
