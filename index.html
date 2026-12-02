@@ -162,16 +162,15 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
 </div>
 <div class="past-list" id="pastList"></div>
 
-<div class="banner-wrap" style="padding-top:18px">
-<div class="banner" onclick="open1099Modal()">
-<div class="banner-icon">💰</div>
+<div class="banner-wrap" id="milesWrap" style="padding-top:18px;display:none">
+<div class="banner" style="cursor:default">
+<div class="banner-icon">🚗</div>
 <div class="banner-text">
-<div class="banner-label">Year-to-Date Earned</div>
-<div class="banner-amount" id="ytdTotal">$0.00</div>
-<div class="banner-sub" id="ytdSub">Tap to see 1099 summary</div>
+<div class="banner-label">Total miles driven</div>
+<div class="banner-amount" id="ytdTotal">0</div>
+<div class="banner-sub" id="ytdSub"></div>
 <div class="banner-sub" id="ytdMiles"></div>
 </div>
-<div style="color:var(--rose-light);font-size:18px">›</div>
 </div>
 </div>
 
@@ -258,7 +257,7 @@ function clientMiles(c) { return (c['jobs'] || []).reduce((s, j) => s + jobMiles
 function totalMiles() { return clients.reduce((s, c) => s + clientMiles(c), 0); }
 function inThisYear(p) { if (!p['date']) return true; return Number(String(p['date']).slice(0,4)) === new Date().getFullYear(); }
 function clientYearTotal(c) { return (c['jobs'] || []).reduce((s, j) => s + (j.payments || []).filter(inThisYear).reduce((a, p) => a + Number(p.amount || 0), 0), 0); }
-const MAPS = 'https://www.google.com/url?q=https://maps&source=gmail&ust=1796327463055000&sa=E' + '.google' + '.com/?q=';
+const MAPS = 'https://www.google.com/url?q=https://maps&source=gmail&ust=1796329262549000&sa=E' + '.google' + '.com/?q=';
 function uid() { return Date['now']().toString(36) + Math.random().toString(36).slice(2); }
 function color(name) { let h=0; for(let c of name) h=(h*31+c.charCodeAt(0))%COLORS.length; return COLORS[h]; }
 function initials(name) { return name.trim().split(' ')['map'](w=>w[0]||'').slice(0,2).join('').toUpperCase(); }
@@ -355,16 +354,9 @@ rd.readAsText(f);
 
 function render() {
 const q = document.getElementById('searchInput').value.toLowerCase();
-const yt = yearTotal();
-document.getElementById('ytdTotal').textContent = fmt(yt);
-const near = clients.filter(c=>{ const t=clientYearTotal(c); return t>=1500&&t<2000; });
-const over = clients.filter(c=>clientYearTotal(c)>=2000);
-let sub = 'Tap to see 1099 summary';
-if(over.length) sub = '⚠️ '+over.length+' client'+(over.length>1?'s':'')+' over $2,000!';
-else if(near.length) sub = '👀 '+near.length+' client'+(near.length>1?'s':'')+' approaching $2,000';
-document.getElementById('ytdSub').textContent = sub;
 const tm = totalMiles();
-document.getElementById('ytdMiles').textContent = tm > 0 ? '🚗 Total miles: ' + (Math.round(tm*10)/10) : '';
+document.getElementById('milesWrap')['style']['display'] = tm > 0 ? '' : 'none';
+document.getElementById('ytdTotal').textContent = String(Math.round(tm*10)/10);
 
 const active = clients.filter(c => {
 if(isClientPast(c)) return false;
