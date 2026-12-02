@@ -258,7 +258,7 @@ function clientMiles(c) { return (c['jobs'] || []).reduce((s, j) => s + jobMiles
 function totalMiles() { return clients.reduce((s, c) => s + clientMiles(c), 0); }
 function inThisYear(p) { if (!p['date']) return true; return Number(String(p['date']).slice(0,4)) === new Date().getFullYear(); }
 function clientYearTotal(c) { return (c['jobs'] || []).reduce((s, j) => s + (j.payments || []).filter(inThisYear).reduce((a, p) => a + Number(p.amount || 0), 0), 0); }
-const MAPS = 'https://www.google.com/url?q=https://maps&source=gmail&ust=1796326064630000&sa=E' + '.google' + '.com/?q=';
+const MAPS = 'https://www.google.com/url?q=https://maps&source=gmail&ust=1796327463055000&sa=E' + '.google' + '.com/?q=';
 function uid() { return Date['now']().toString(36) + Math.random().toString(36).slice(2); }
 function color(name) { let h=0; for(let c of name) h=(h*31+c.charCodeAt(0))%COLORS.length; return COLORS[h]; }
 function initials(name) { return name.trim().split(' ')['map'](w=>w[0]||'').slice(0,2).join('').toUpperCase(); }
@@ -419,6 +419,7 @@ return '<div class="job-card" style="'+(isLocked?'opacity:0.6':'')+'">'+
 '<div style="display:flex;gap:6px;align-items:center">'+
 '<span class="job-badge '+(badgeMap[j.status]||'badge-inactive')+'" style="font-size:10px;padding:2px 8px">'+(isArchived?'Archived':(badgeLabel[j.status]||j.status))+'</span>'+
 (!isLocked?'<button class="payment-del" style="font-size:18px;color:#ccc" onclick="archiveJob(\''+c['id']+'\','+ji+');event.stopPropagation()" title="Archive job">📦</button>':'')+
+'<button class="payment-del" style="font-size:16px;color:#ccc" onclick="deleteJob(\''+c['id']+'\','+ji+');event.stopPropagation()" title="Delete job">🗑</button>'+
 '</div>'+
 '</div>'+
 (j.notes?'<div style="font-size:12px;color:var(--text-soft);margin-top:4px">'+j.notes+'</div>':'')+
@@ -539,6 +540,15 @@ closeJobModal(); save(); render();
 setTimeout(()=>{ const el=document.getElementById('expand-'+(addJobClientId||c['id'])); if(el) el.classList.add('isopen'); },50);
 }
 
+function deleteJob(clientId, jobIdx) {
+const c = clients.find(x=>x['id']===clientId);
+if(!c || !c['jobs'][jobIdx]) return;
+const paid = jobTotal(c['jobs'][jobIdx]);
+const msg = paid > 0 ? 'Delete this job? Its ' + fmt(paid) + ' in payments will be removed too.' : 'Delete this job?';
+if(!confirm(msg)) return;
+c['jobs'].splice(jobIdx,1); save(); render();
+setTimeout(()=>{ const el=document.getElementById('expand-'+clientId); if(el) el.classList.add('isopen'); },50);
+}
 function archiveJob(clientId, jobIdx) {
 const c = clients.find(x=>x['id']===clientId);
 if(c && c['jobs'][jobIdx]) { c['jobs'][jobIdx].status='archived'; save(); render(); }
