@@ -146,11 +146,6 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
 </div>
 
 <button class="add-btn" onclick="openClientModal()">+ Add Client</button>
-<button class="export-btn" onclick="exportData()">📥 Export spreadsheet (CSV)</button>
-<button class="export-btn" onclick="backupData()">💾 Save full backup</button>
-<button class="export-btn" onclick="pickRestore()">♻️ Restore from backup</button>
-<input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreData(event)">
-
 <div class="tabs">
 <div class="tab active" onclick="setTab(this,'all')">All Active</div>
 <div class="tab" onclick="setTab(this,'pending')">Pending</div>
@@ -159,7 +154,15 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
 <div class="tab" onclick="setTab(this,'pickedup')">Picked Up</div>
 </div>
 
-<div class="banner-wrap">
+<div class="list" id="clientList"></div>
+
+<div class="past-header" onclick="togglePast()">
+<h3>📦 Past Clients</h3>
+<div class="past-toggle" id="pastArrow">›</div>
+</div>
+<div class="past-list" id="pastList"></div>
+
+<div class="banner-wrap" style="padding-top:18px">
 <div class="banner" onclick="open1099Modal()">
 <div class="banner-icon">💰</div>
 <div class="banner-text">
@@ -172,13 +175,10 @@ body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(
 </div>
 </div>
 
-<div class="list" id="clientList"></div>
-
-<div class="past-header" onclick="togglePast()">
-<h3>📦 Past Clients</h3>
-<div class="past-toggle" id="pastArrow">›</div>
-</div>
-<div class="past-list" id="pastList"></div>
+<button class="export-btn" onclick="exportData()">📥 Export spreadsheet (CSV)</button>
+<button class="export-btn" onclick="backupData()">💾 Save full backup</button>
+<button class="export-btn" onclick="pickRestore()">♻️ Restore from backup</button>
+<input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreData(event)">
 
 <div class="modal-bg" id="clientModalBg" onclick="closeClientBg(event)">
 <div class="modal">
@@ -258,7 +258,7 @@ function clientMiles(c) { return (c['jobs'] || []).reduce((s, j) => s + jobMiles
 function totalMiles() { return clients.reduce((s, c) => s + clientMiles(c), 0); }
 function inThisYear(p) { if (!p['date']) return true; return Number(String(p['date']).slice(0,4)) === new Date().getFullYear(); }
 function clientYearTotal(c) { return (c['jobs'] || []).reduce((s, j) => s + (j.payments || []).filter(inThisYear).reduce((a, p) => a + Number(p.amount || 0), 0), 0); }
-const MAPS = 'https://www.google.com/url?q=https://maps&source=gmail&ust=1796324930876000&sa=E' + '.google' + '.com/?q=';
+const MAPS = 'https://www.google.com/url?q=https://maps&source=gmail&ust=1796326064630000&sa=E' + '.google' + '.com/?q=';
 function uid() { return Date['now']().toString(36) + Math.random().toString(36).slice(2); }
 function color(name) { let h=0; for(let c of name) h=(h*31+c.charCodeAt(0))%COLORS.length; return COLORS[h]; }
 function initials(name) { return name.trim().split(' ')['map'](w=>w[0]||'').slice(0,2).join('').toUpperCase(); }
